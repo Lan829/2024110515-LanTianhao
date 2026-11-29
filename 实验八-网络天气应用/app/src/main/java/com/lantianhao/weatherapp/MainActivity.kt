@@ -33,9 +33,12 @@ class MainActivity : AppCompatActivity() {
             val json = readFileFromRaw(R.raw.citycode)
             val type = object : TypeToken<List<City>>() {}.type
             val cityList: List<City> = Gson().fromJson(json, type)
-            // 只保留包含城市编码的具体城市（province 等没有 city_code）
+            // 只保留包含城市编码的具体城市（省份等条目的 city_code 为空）
             val filtered = cityList.filter { it.cityCode.isNotEmpty() }
 
+            if (isFinishing || isDestroyed) {
+                return@Thread
+            }
             runOnUiThread {
                 cities.clear()
                 cities.addAll(filtered)
@@ -48,7 +51,11 @@ class MainActivity : AppCompatActivity() {
                     intent.putExtra(WeatherDetailActivity.EXTRA_CITY_NAME, city.cityName)
                     startActivity(intent)
                 }
-                Toast.makeText(this, "共加载 ${filtered.size} 个城市", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_city_loaded, filtered.size),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }.start()
     }

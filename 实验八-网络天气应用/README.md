@@ -21,7 +21,7 @@ Android 移动应用开发 实验八：使用 Volley 请求天气接口、Gson �
 | JDK | 17 |
 | 编译 / 目标 SDK | Android 13 / API 33 |
 | 最低运行版本 | Android 7.0 / API 24 |
-| 主要依赖 | Volley 1.2.1、Gson 2.13.2、AppCompat 1.6.1、Material 1.9.0 |
+| 主要依赖 | Volley 1.2.1、Gson 2.10.1、AppCompat 1.6.1、Material 1.9.0 |
 
 ## 三、运行步骤
 

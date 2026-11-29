@@ -13,6 +13,7 @@ import com.android.volley.toolbox.Volley
 import com.google.gson.Gson
 import com.lantianhao.weatherapp.model.WeatherResponse
 import org.json.JSONObject
+import java.util.Locale
 
 class WeatherDetailActivity : AppCompatActivity() {
 
@@ -42,6 +43,8 @@ class WeatherDetailActivity : AppCompatActivity() {
         ivWeather = findViewById(R.id.ivWeather)
         forecastContainer = findViewById(R.id.forecastContainer)
 
+        findViewById<android.view.View>(R.id.buttonBack).setOnClickListener { finish() }
+
         val cityCode = intent.getStringExtra(EXTRA_CITY_CODE) ?: "101010100"
         val cityName = intent.getStringExtra(EXTRA_CITY_NAME) ?: "北京"
         tvCity.text = cityName
@@ -61,21 +64,34 @@ class WeatherDetailActivity : AppCompatActivity() {
             null,
             { response -> handleWeather(response) },
             { error ->
-                Toast.makeText(this, "天气加载失败：${error.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_weather_failed, error.message ?: ""),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         )
         queue.add(request)
     }
 
     private fun handleWeather(json: JSONObject) {
-        val weather = Gson().fromJson(json.toString(), WeatherResponse::class.java)
+        val weather: WeatherResponse = try {
+            Gson().fromJson(json.toString(), WeatherResponse::class.java)
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_weather_failed, e.message ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
 
-        tvUpdateTime.text = "更新时间：${weather.cityInfo.updateTime}"
-        tvWendu.text = weather.data.wendu
-        tvShidu.text = "湿度：${weather.data.shidu}"
-        tvPm25.text = "PM2.5：${weather.data.pm25 ?: "--"}"
-        tvQuality.text = "空气质量：${weather.data.quality}"
-        tvGanmao.text = "温馨提示：${weather.data.ganmao}"
+        tvUpdateTime.text = getString(R.string.label_update_time, weather.cityInfo.updateTime)
+        tvWendu.text = getString(R.string.label_temperature, weather.data.wendu)
+        tvShidu.text = getString(R.string.label_humidity, weather.data.shidu)
+        tvPm25.text = getString(R.string.label_pm25, formatPm25(weather.data.pm25))
+        tvQuality.text = getString(R.string.label_quality, weather.data.quality)
+        tvGanmao.text = getString(R.string.label_ganmao, weather.data.ganmao)
 
         val today = weather.data.forecast.firstOrNull()
         if (today != null) {
@@ -84,6 +100,17 @@ class WeatherDetailActivity : AppCompatActivity() {
         }
 
         showForecast(weather)
+    }
+
+    private fun formatPm25(pm25: Double?): String {
+        if (pm25 == null) {
+            return getString(R.string.placeholder_dash)
+        }
+        return if (pm25 % 1.0 == 0.0) {
+            pm25.toInt().toString()
+        } else {
+            String.format(Locale.getDefault(), "%.1f", pm25)
+        }
     }
 
     /**
@@ -105,14 +132,18 @@ class WeatherDetailActivity : AppCompatActivity() {
      * 动态展示未来几天的天气预报。
      */
     private fun showForecast(weather: WeatherResponse) {
+        forecastContainer.removeAllViews()
         val forecasts = weather.data.forecast.take(6)
         val inflater = LayoutInflater.from(this)
         for (f in forecasts) {
             val item = inflater.inflate(R.layout.item_forecast, forecastContainer, false)
-            item.findViewById<TextView>(R.id.tvForecastDate).text = "${f.week} ${f.ymd}"
+            item.findViewById<TextView>(R.id.tvForecastDate).text =
+                getString(R.string.label_forecast_date, f.week, f.ymd)
             item.findViewById<TextView>(R.id.tvForecastType).text = f.type
-            item.findViewById<TextView>(R.id.tvForecastTemp).text = "${f.low} / ${f.high}"
-            item.findViewById<TextView>(R.id.tvForecastWind).text = "${f.fx} ${f.fl}"
+            item.findViewById<TextView>(R.id.tvForecastTemp).text =
+                getString(R.string.label_forecast_temp, f.low, f.high)
+            item.findViewById<TextView>(R.id.tvForecastWind).text =
+                getString(R.string.label_forecast_wind, f.fx, f.fl)
             item.findViewById<ImageView>(R.id.ivForecast).setImageResource(getWeatherIcon(f.type))
             forecastContainer.addView(item)
         }

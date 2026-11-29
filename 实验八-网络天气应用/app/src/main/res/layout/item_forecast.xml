@@ -17,7 +17,7 @@
             android:id="@+id/tvForecastDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="日期"
+            android:text="@string/placeholder_date"
             android:textColor="#212121"
             android:textSize="15sp" />
 
@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="温度"
+            android:text="@string/placeholder_temp"
             android:textColor="@color/gray"
             android:textSize="13sp" />
 
@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="风向"
+            android:text="@string/placeholder_wind"
             android:textColor="@color/gray"
             android:textSize="13sp" />
     </LinearLayout>
@@ -44,7 +44,7 @@
         android:id="@+id/tvForecastType"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="晴"
+        android:text="@string/placeholder_type"
         android:textColor="#212121"
         android:textSize="16sp" />
 
@@ -53,6 +53,6 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_marginStart="12dp"
-        android:contentDescription="天气图标"
+        android:contentDescription="@string/desc_weather_icon"
         android:src="@drawable/sun" />
 </LinearLayout>
